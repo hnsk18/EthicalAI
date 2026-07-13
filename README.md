@@ -147,5 +147,3 @@ Enjoy using the **AI-Powered Ethical Decision Making Simulations**! 🚀
 ![Screenshot 2](frontend/static/images/screenshot2.png)
 
 ---
-
-Let me know if you need further customization or additional sections!

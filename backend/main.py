@@ -5,25 +5,29 @@ import requests
 
 app = Flask(__name__)
 
-# Gemini API key and endpoint
-API_KEY = "AIzaSyDbT0CEFM5JINvyR4hli6fbWNsrh5Ri_n0"
-API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
+# Mistral API key and endpoint
+API_KEY = "rfO4dG75biBrQcHxrEou46aT7wPtdiwJ"
+API_URL = "https://api.mistral.ai/v1/chat/completions"
 
-# Function using Gemini API, named as get_mistral_feedback
+# Function using Mistral API, named as get_mistral_feedback
 def get_mistral_feedback(prompt):
     headers = {
+        "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
     }
     data = {
-        "contents": [{"parts": [{"text": prompt}]}]
+        "model": "mistral-small-latest",
+        "messages": [
+            {"role": "user", "content": prompt}
+        ]
     }
-    response = requests.post(f"{API_URL}?key={API_KEY}", headers=headers, json=data)
+    response = requests.post(API_URL, headers=headers, json=data)
     if response.status_code == 200:
-        return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return response.json()["choices"][0]["message"]["content"]
     else:
         print(f"Error: Status Code {response.status_code}")
         print(f"Response: {response.text}")
-        return "Failed to get feedback from Gemini."
+        return "Failed to get feedback from Mistral."
 
 # Load questions from JSON file
 with open("questions.json", "r", encoding="utf-8") as f:
@@ -39,7 +43,7 @@ def get_questions():
 @app.route("/submit_all_responses", methods=["POST"])
 def submit_all_responses():
     user_responses = request.json
-    prompt = "i chose above options , what do i prefer , what to improve on, how many points in morality, and in greater good , moderatly good/good /bad  person i am, answer all these with  the thing: your answer in samll words total response a proper format?\n"
+    prompt = "i chose above options , what do i prefer , what to improve on, how many points out of 100 in morality, and in greater good , moderatly good/good /bad  person i am, answer all these with  the thing: your answer in samll words total response a proper format?\n"
     for response in user_responses:
         question = response["question"]
         selected_option = response["selected_option"]
