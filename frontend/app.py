@@ -84,7 +84,8 @@ def submit_all_responses():
     if response.status_code == 200:
         st.session_state.feedback = response.json()["feedback"]
     else:
-        st.error("Failed to get feedback.")
+        error_message = response.json().get("error", "Failed to get feedback.")
+        st.error(error_message)
 
 # Main app logic
 def main():
